@@ -1,0 +1,18 @@
+[project]
+name = "reservoir-simulator"
+version = "0.1.0"
+description = "Simple black-oil reservoir simulator with ES-MDA history matching and P90/P50/P10 forecasts"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "matplotlib>=3.5",
+    "numpy>=1.22",
+    "pandas>=1.4",
+    "pyyaml>=6.0",
+    "scipy>=1.9",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=7",
+]

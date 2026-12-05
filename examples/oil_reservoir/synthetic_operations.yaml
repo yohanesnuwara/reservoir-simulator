@@ -1,0 +1,13 @@
+# How the wells were operated in the synthetic "truth" field (used only to
+# generate production_history.csv).  Rates in config units (STB/d here).
+months: 72                   # 6 years of monthly history
+seed: 7
+noise: {oil_rate: 0.03, water_rate: 0.06, gas_rate: 0.05}   # relative measurement noise (1 sigma)
+record: [oil_rate, water_rate, gas_rate]                  # what the "field" measured (no pressures)
+wells:
+  P1: {control: lrat, rate: 2600, bhp_min: 1200, start: 1}
+  P2: {control: lrat, rate: 2200, bhp_min: 1200, start: 3, downtime: [30, 31]}
+  P3: {control: lrat, rate: 2400, bhp_min: 1200, start: 6, rate_changes: {40: 3000}}
+  P4: {control: lrat, rate: 2000, bhp_min: 1200, start: 12}
+  I1: {rate: 3500, bhp_max: 5500, start: 25}
+  I2: {rate: 3000, bhp_max: 5500, start: 30}

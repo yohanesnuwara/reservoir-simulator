@@ -1,0 +1,5 @@
+quantity,ensemble,unit,P90 (low),P50,P10 (high),mean
+EUR oil,history-matched,MMSTB,19.814,20.241,20.551,20.201
+EUR oil,prior,MMSTB,15.683,18.828,23.422,19.568
+Remaining oil,history-matched,MMSTB,4.3683,4.8308,5.0993,4.8162
+Remaining oil,prior,MMSTB,4.7819,8.0051,10.05,7.5849

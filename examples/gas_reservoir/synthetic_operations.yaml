@@ -1,0 +1,9 @@
+# Operations of the synthetic "truth" gas field (rates in Sm3/d, pressures in bar).
+months: 60
+seed: 11
+noise: {gas_rate: 0.03, water_rate: 0.08, bhp: 0.01}
+record: [gas_rate, water_rate, bhp]
+wells:
+  G1: {control: grat, rate: 320000, bhp_min: 40, start: 1, rate_changes: {30: 380000}}
+  G2: {control: grat, rate: 280000, bhp_min: 40, start: 4, downtime: [22]}
+  G3: {control: grat, rate: 250000, bhp_min: 40, start: 10}

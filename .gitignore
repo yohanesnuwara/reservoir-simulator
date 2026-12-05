@@ -221,3 +221,8 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# resim: field scripts name a licensed field and read confidential data - never commit them.
+field_scripts/
+# Source archives (the 2026-12-05 zip contains field_scripts/)
+*.zip

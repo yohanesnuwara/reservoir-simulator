@@ -1,0 +1,98 @@
+# =============================================================================
+#  Example: dry-gas reservoir with an edge aquifer (METRIC units)
+#  Shows a gas field, metric units, and using measured BHP in the match.
+#  production_history.csv is SYNTHETIC (see synthetic_operations.yaml).
+# =============================================================================
+name: Example gas field (synthetic)
+units: metric                # bar, m, Sm3, Rm3, degC
+reservoir_fluid: gas
+start_date: 2019-01-01
+
+rock:
+  compressibility: 5.0e-5    # 1/bar
+  ref_pressure: 260
+
+pvt:
+  source: correlations
+  gas_gravity: 0.65          # dry gas; no oil data needed
+  temperature: 95            # degC
+  water_salinity_wt: 4.0
+
+relperm:                     # gas-water system (So = 0 everywhere)
+  swc: 0.25
+  sorw: 0.20                 # with no oil, 1 - Sorw is the max water saturation in krw
+  sorg: 0.0
+  sgc: 0.15                  # critical / trapped gas saturation
+  krw_max: 0.30
+  kro_max: 1.0
+  krg_max: 0.85
+  nw: 3.0
+  now: 2.0
+  ng: 2.0
+  nog: 2.0
+
+grid:
+  nx: 12
+  ny: 12
+  nz: 2
+  dx: 150                    # m
+  dy: 150
+  dz: [15, 20]
+  top: 2500
+  structure: {type: dome, amplitude: 45}
+  porosity: [0.20, 0.16]
+  permx: [80, 25]
+  kv_kh: 0.1
+  heterogeneity: {sigma_lnk: 0.4, corr_length: 600, seed: 5}
+  perm_multiplier: 1.0
+  poro_multiplier: 1.0
+
+initial:
+  datum_depth: 2520
+  datum_pressure: 262        # bar
+  owc: 2550                  # gas-water contact
+  goc: 2550                  # GOC = GWC  ->  no oil zone (gas reservoir)
+
+aquifer:
+  type: fetkovich
+  location: edges
+  pv_ratio: 10
+  compressibility: 8.0e-5    # 1/bar
+  productivity_index: 8      # Rm3/d/bar
+
+wells:
+  - {name: G1, type: producer, i: 6, j: 6, perforations: [1, 2], rw: 0.1}
+  - {name: G2, type: producer, i: 9, j: 4, perforations: [1, 2], rw: 0.1}
+  - {name: G3, type: producer, i: 2, j: 10, perforations: [1, 2], rw: 0.1}
+
+history:
+  file: production_history.csv
+  control: grat              # gas wells follow the observed gas rate
+  bhp_min: 40
+  match: [gas_rate, water_rate, bhp]   # flowing BHP helps pin down GIIP and aquifer strength
+  errors:
+    gas_rate:   {rel: 0.05, abs: 5000}
+    water_rate: {rel: 0.15, abs: 2}
+    bhp:        {rel: 0.0,  abs: 2}      # gauge accuracy ~1-2 bar
+    inflation: 2.5           # see README: accounts for model error / time-correlated errors
+
+history_match:
+  ensemble_size: 100         # small model, so a big ensemble is cheap (40 under-samples the GIIP-aquifer trade-off)
+  iterations: 4
+  seed: 3
+  parameters:
+    - {name: Perm multiplier, path: grid.perm_multiplier,      prior: loguniform, min: 0.3, max: 3.0, truth: 0.7}
+    - {name: Poro multiplier, path: grid.poro_multiplier,      prior: uniform,    min: 0.75, max: 1.25, truth: 1.1}
+    - {name: Aquifer PI,      path: aquifer.productivity_index, prior: loguniform, min: 0.5, max: 40, truth: 12}
+    - {name: Aquifer size,    path: aquifer.pv_ratio,          prior: loguniform, min: 1,   max: 40,  truth: 12}
+    - {name: krw max,         path: relperm.krw_max,           prior: uniform,    min: 0.1, max: 0.6, truth: 0.3}
+    - {name: Corey ng,        path: relperm.ng,                prior: uniform,    min: 1.5, max: 3.5, truth: 2.5}
+
+forecast:
+  years: 12
+  step_days: 91.3125
+  producer_control: {mode: grat, target: last, bhp_min: 40}
+  economic_limits: {min_gas_rate: 30000}   # Sm3/d per well
+
+simulation:
+  dt_max: 92

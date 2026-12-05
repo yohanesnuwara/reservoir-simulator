@@ -1,0 +1,143 @@
+# =============================================================================
+#  Example: undersaturated oil reservoir with bottom aquifer + water injection
+#  (FIELD units).  Copy this file and replace the values with your own data.
+#
+#  The production history in production_history.csv is SYNTHETIC: it was made
+#  by `python run.py synthetic config.yaml synthetic_operations.yaml`, i.e. by
+#  running this model with the `truth` values listed under history_match and
+#  adding measurement noise.  With real data you delete the `truth:` entries.
+# =============================================================================
+name: Example oil field (synthetic)
+units: field                 # field (psia, ft, STB, Mscf) or metric (bar, m, Sm3)
+reservoir_fluid: oil         # oil | gas  (decides which EUR is reported)
+start_date: 2018-01-01       # start of production; history dates must be later
+
+# -----------------------------------------------------------------------------
+# STEP 1  Rock and fluid properties
+# -----------------------------------------------------------------------------
+rock:
+  compressibility: 4.0e-6    # pore compressibility, 1/psi
+  ref_pressure: 3600         # psia
+
+pvt:
+  source: correlations       # correlations | tables (see examples/pvt_tables)
+  api: 34                    # stock-tank oil gravity
+  gas_gravity: 0.78          # air = 1
+  temperature: 185           # reservoir temperature, degF (degC in metric)
+  pb: 2900                   # bubble point, psia
+  rsi: 650                   # initial solution GOR, scf/STB (optional; calibrates the Rs curve)
+  water_salinity_wt: 3.0     # wt% NaCl
+  # co: 1.2e-5               # optional undersaturated oil compressibility, 1/psi
+
+relperm:                     # SCAL: Corey curves, Stone II three-phase oil
+  swc: 0.20                  # connate water
+  sorw: 0.25                 # residual oil to water
+  sorg: 0.10                 # residual oil to gas
+  sgc: 0.05                  # critical gas saturation
+  krw_max: 0.45              # krw at Sw = 1 - Sorw
+  kro_max: 0.90              # kro at Sw = Swc
+  krg_max: 0.80
+  nw: 2.5                    # Corey exponents
+  now: 2.0
+  ng: 2.0
+  nog: 2.5
+  pcow_max: 0.0              # oil-water capillary pressure at Swc (psi); 0 = sharp contact
+  pcog_max: 0.0
+
+# -----------------------------------------------------------------------------
+# STEP 2  Static model (grid, structure, properties)
+# -----------------------------------------------------------------------------
+grid:
+  nx: 15
+  ny: 15
+  nz: 3
+  dx: 330                    # ft, scalar or list of nx values
+  dy: 330
+  dz: [25, 35, 30]           # ft, per layer
+  top: 7000                  # depth of the top of layer 1 at the crest, ft
+  structure: {type: dome, amplitude: 120}   # flat | dip (dip_x_deg, dip_y_deg) | dome | file
+  porosity: [0.24, 0.18, 0.22]              # scalar, per layer, or {file: poro.txt}
+  ntg: [1.0, 0.85, 1.0]
+  permx: [300, 80, 450]                     # mD; permy defaults to permx
+  kv_kh: 0.1                                # permz = kv_kh * permx (or give permz)
+  heterogeneity: {sigma_lnk: 0.5, corr_length: 1500, seed: 11}   # random ln(k) field per layer
+  perm_multiplier: 1.0       # global multipliers (convenient history-match handles)
+  poro_multiplier: 1.0
+
+# -----------------------------------------------------------------------------
+# STEP 3  Dynamic model: initial conditions, aquifer (drive), wells
+# -----------------------------------------------------------------------------
+initial:
+  datum_depth: 7050          # ft
+  datum_pressure: 3600       # psia at datum
+  owc: 7140                  # oil-water contact (free water level), ft
+  # goc: 7020                # gas-oil contact -> adds a gas cap (oil at GOC is saturated)
+
+aquifer:                     # remove this section for no aquifer
+  type: fetkovich
+  location: bottom           # bottom | x- | x+ | y- | y+ | edges
+  pv_ratio: 8                # aquifer pore volume / reservoir pore volume
+  compressibility: 7.0e-6    # total aquifer compressibility, 1/psi
+  productivity_index: 20     # rb/d/psi
+
+wells:                       # i, j are 1-based; perforations = list of layers
+  - {name: P1, type: producer, i: 5,  j: 6,  perforations: [1, 2], rw: 0.3, skin: 0}
+  - {name: P2, type: producer, i: 11, j: 5,  perforations: [1, 2], rw: 0.3, skin: 0}
+  - {name: P3, type: producer, i: 6,  j: 11, perforations: [1, 2], rw: 0.3, skin: 0}
+  - {name: P4, type: producer, i: 10, j: 10, perforations: [1, 2], rw: 0.3, skin: 0}
+  - {name: I1, type: injector, fluid: water, i: 2,  j: 14, perforations: [2, 3], rw: 0.3}
+  - {name: I2, type: injector, fluid: water, i: 14, j: 2,  perforations: [2, 3], rw: 0.3}
+
+# -----------------------------------------------------------------------------
+# STEP 4  Production history (only production data needed)
+# -----------------------------------------------------------------------------
+history:
+  file: production_history.csv
+  control: lrat              # producers follow the observed LIQUID rate (oil + water);
+                             # oil/water/gas rates are then what gets matched.
+                             # Other options: orat | grat | wrat | bhp
+  bhp_min: 1200              # producers cannot go below this BHP (psia)
+  injector_bhp_max: 5500
+  match: [oil_rate, water_rate, gas_rate]   # add bhp if you have pressure data
+  errors:                    # measurement error: sigma = max(rel * value, abs)
+    oil_rate:   {rel: 0.05, abs: 10}
+    water_rate: {rel: 0.10, abs: 20}
+    gas_rate:   {rel: 0.10, abs: 20}
+    inflation: 2.5           # multiplies all sigmas: accounts for time-correlated errors and model
+                             # error (prevents an over-confident, too-narrow P90-P10). See README.
+
+# -----------------------------------------------------------------------------
+# STEP 5  History match: uncertain parameters and their prior ranges
+#   path = any numeric entry of this file ("section.key", list items by name or index)
+#   prior = uniform | loguniform (min, max) | normal (mean, sd)
+# -----------------------------------------------------------------------------
+history_match:
+  method: esmda
+  ensemble_size: 40
+  iterations: 4
+  seed: 2
+  parameters:
+    - {name: Perm multiplier,   path: grid.perm_multiplier,  prior: loguniform, min: 0.4,  max: 2.5,  truth: 1.3}
+    - {name: kv/kh,             path: grid.kv_kh,            prior: loguniform, min: 0.02, max: 0.5,  truth: 0.08}
+    - {name: Poro multiplier,   path: grid.poro_multiplier,  prior: uniform,    min: 0.8,  max: 1.2,  truth: 0.95}
+    - {name: Aquifer PI,        path: aquifer.productivity_index, prior: loguniform, min: 2, max: 80, truth: 12}
+    - {name: Aquifer size,      path: aquifer.pv_ratio,      prior: loguniform, min: 2,    max: 50,   truth: 15}
+    - {name: Corey nw,          path: relperm.nw,            prior: uniform,    min: 1.5,  max: 4.0,  truth: 3.0}
+    - {name: Corey now,         path: relperm.now,           prior: uniform,    min: 1.5,  max: 3.5,  truth: 2.4}
+    - {name: Sorw,              path: relperm.sorw,          prior: uniform,    min: 0.15, max: 0.35, truth: 0.28}
+    - {name: krw max,           path: relperm.krw_max,       prior: uniform,    min: 0.2,  max: 0.8,  truth: 0.35}
+
+# -----------------------------------------------------------------------------
+# STEP 6  Forecast
+# -----------------------------------------------------------------------------
+forecast:
+  years: 15
+  step_days: 91.3125         # quarterly report steps
+  producer_control: {mode: lrat, target: last, bhp_min: 1200}   # 'last' = average of last 3 months
+  injector_control: {mode: rate, target: last, bhp_max: 5500}
+  # wells:                   # per-well overrides, e.g. an infill well:
+  #   P5: {mode: orat, target: 1500, bhp_min: 1200}
+  economic_limits: {min_oil_rate: 100, max_water_cut: 0.95}
+
+simulation:                  # numerical settings (defaults are usually fine)
+  dt_max: 92                 # max time step, days (report steps also limit it)

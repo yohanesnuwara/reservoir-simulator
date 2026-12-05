@@ -1,0 +1,10 @@
+parameter,config path,prior,prior min,prior max,posterior P90 (low),posterior P50,posterior P10 (high),posterior mean,truth
+Perm multiplier,grid.perm_multiplier,loguniform,0.4,2.5,1.1613,1.3355,1.5162,1.3341,1.3
+kv/kh,grid.kv_kh,loguniform,0.02,0.5,0.071732,0.085402,0.10798,0.085154,0.08
+Poro multiplier,grid.poro_multiplier,uniform,0.8,1.2,0.95631,1.0017,1.0358,0.99985,0.95
+Aquifer PI,aquifer.productivity_index,loguniform,2,80,9.6791,11.434,13.271,11.485,12
+Aquifer size,aquifer.pv_ratio,loguniform,2,50,13.741,14.676,15.462,14.685,15
+Corey nw,relperm.nw,uniform,1.5,4,2.8195,3.0203,3.309,3.0481,3
+Corey now,relperm.now,uniform,1.5,3.5,2.3339,2.5382,2.7934,2.5555,2.4
+Sorw,relperm.sorw,uniform,0.15,0.35,0.27482,0.30559,0.3258,0.30345,0.28
+krw max,relperm.krw_max,uniform,0.2,0.8,0.3149,0.35991,0.41514,0.36904,0.35

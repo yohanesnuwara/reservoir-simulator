@@ -1,0 +1,5 @@
+quantity,ensemble,unit,P90 (low),P50,P10 (high),mean
+EUR gas,history-matched,GSm3,2.7891,2.9003,2.9721,2.8881
+EUR gas,prior,GSm3,2.0793,2.5568,3.001,2.5417
+Remaining gas,history-matched,GSm3,1.2862,1.3975,1.4693,1.3853
+Remaining gas,prior,GSm3,0.58094,1.0539,1.4981,1.0389
