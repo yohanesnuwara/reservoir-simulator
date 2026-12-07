@@ -416,4 +416,18 @@ resim/export.py      well_inflow.json for engineering_toolbox
 resim/plotting.py    figures
 resim/workflow.py    the six-step workflow and report
 resim/synthetic.py   synthetic production data from a "truth" model
+
+resim/static/        building a static model from raw data (not used by the simulator itself)
+  grdecl.py          read / write corner-point grids (COORD, ZCORN, ACTNUM, FAULTS) and properties
+  surfaces.py        depth surfaces on a seismic lattice: read, sample, fill fault gaps from each side
+  polygons.py        map-view polygons: read, point-in-polygon, segment crossing, mean strike
+  gridding.py        corner-point grid from surfaces and fault polygons, extent, fault blocks (GridOptions)
+  kriging.py         logs into cells, variogram fit, simple kriging (KrigingOptions)
+  las.py             LAS 2.0 well logs
+
+resim/fluids/        EOS PVT from lab reports to black-oil tables (not used by the simulator itself)
+  eos.py             cubic EOS (PR78 or SRK) with volume shift: flash, stability, bubble point, LBC viscosity
+  characterize.py    lab composition -> EOS components (C6+ correlations, plus split, lumping, BIPs)
+  experiments.py     CME, differential liberation, separator, grading, black-oil tables through separators
+  data/              EOS forms (PR78, SRK), pure-component properties, default BIPs, C6 boiling point (tables)
 ```

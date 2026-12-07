@@ -1,0 +1,5 @@
+# Normal boiling points for single-carbon-number fractions OUTSIDE the range of Soreide's Tb correlation (fitted to
+# C7+ fractions): a fraction whose carbon number is listed here takes this Tb, with its own measured SG, in
+# Kesler-Lee. Katz & Firoozabadi (1978) generalized SCN properties (Whitson & Brule 2000, Table 5.2).
+scn,tb_K
+6,337.0

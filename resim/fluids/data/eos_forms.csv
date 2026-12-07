@@ -1,0 +1,8 @@
+# Cubic EOS forms: Z^3 - (1 + B - uB) Z^2 + (A + wB^2 - uB - uB^2) Z - (AB + wB^2 + wB^3) = 0,
+# a = omega_a R^2 Tc^2 / Pc (1 + m (1 - sqrt(T/Tc)))^2, b = omega_b R Tc / Pc,
+# m = m0 + m1 w + m2 w^2 + m3 w^3 (coefficients *_lo for omega <= omega_cut, *_hi above).
+# rackett: 1 = defined-component shifts from Peneloux's Rackett rule (SRK), 0 = from pure_components.csv s (PR).
+# Sources: Peng & Robinson (1978); Soave (1972); Peneloux, Rauzy & Freze (1982).
+form,omega_a,omega_b,u,w,m0_lo,m1_lo,m2_lo,m3_lo,omega_cut,m0_hi,m1_hi,m2_hi,m3_hi,rackett
+pr78,0.45724,0.07780,2,-1,0.37464,1.54226,-0.26992,0.0,0.49,0.379642,1.48503,-0.164423,0.016666,0
+srk,0.42748,0.08664,1,0,0.480,1.574,-0.176,0.0,99.0,0.480,1.574,-0.176,0.0,1

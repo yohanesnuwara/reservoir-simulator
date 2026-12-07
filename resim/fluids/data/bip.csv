@@ -1,0 +1,24 @@
+# Default binary interaction parameters for the PR EOS. "heavy" = any characterised fraction (C6 and above);
+# C1-heavy pairs instead follow kij = A (1 - (2 (Vci Vcj)^(1/6) / (Vci^(1/3) + Vcj^(1/3)))^B) (Chueh-Prausnitz),
+# with A, B in the row "C1,heavy_cp". Pairs not listed are 0. Sources: Whitson & Brule (2000) Table 4.2 (N2, CO2
+# with hydrocarbons); Chueh & Prausnitz (1967) form with B = 6 as in Whitson & Brule eq. 4.86.
+i,j,kij
+N2,CO2,0.000
+N2,C1,0.025
+N2,C2,0.010
+N2,C3,0.090
+N2,iC4,0.095
+N2,nC4,0.095
+N2,iC5,0.100
+N2,nC5,0.100
+N2,heavy,0.110
+CO2,C1,0.105
+CO2,C2,0.130
+CO2,C3,0.125
+CO2,iC4,0.120
+CO2,nC4,0.115
+CO2,iC5,0.115
+CO2,nC5,0.115
+CO2,heavy,0.115
+C1,heavy_cp_A,0.18
+C1,heavy_cp_B,6.0
